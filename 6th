@@ -1,0 +1,127 @@
+mkdir -p ~/program6
+cd ~/program6
+
+npm init -y
+npm install express cors axios react@18 react-dom@18 vite@5
+
+cat > myinventory.js <<'EOF'
+const express = require("express");
+const cors = require("cors");
+const app = express();
+
+app.use(cors());
+app.use(express.json());
+
+const inventory = [
+    { id: 1, prodname: "prod1", qty: 12, price: 12 },
+    { id: 2, prodname: "prod2", qty: 1, price: 13 },
+    { id: 3, prodname: "prod3", qty: 10, price: 14 },
+    { id: 4, prodname: "prod4", qty: 19, price: 16 }
+];
+
+app.get("/", (req, res) => {
+    res.json(inventory);
+});
+
+app.post("/add", (req, res) => {
+    inventory.push(req.body);
+    res.json(inventory);
+});
+
+app.listen(8000, () => {
+    console.log("Backend: http://localhost:8000");
+});
+EOF
+
+cat > index.html <<'EOF'
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Inventory Management</title>
+</head>
+<body>
+    <div id="root"></div>
+    <script type="module" src="/main.jsx"></script>
+</body>
+</html>
+EOF
+
+cat > main.jsx <<'EOF'
+import React, { useState, useEffect } from "react";
+import { createRoot } from "react-dom/client";
+import axios from "axios";
+
+function App() {
+    const [items, setItems] = useState([]);
+
+    useEffect(() => {
+        axios.get("http://localhost:8000")
+            .then(res => setItems(res.data));
+    }, []);
+
+    async function add(e) {
+        e.preventDefault();
+
+        const f = e.target;
+        const product = {
+            id: Number(f.id.value),
+            prodname: f.prodname.value,
+            qty: Number(f.qty.value),
+            price: Number(f.price.value)
+        };
+
+        const res = await axios.post(
+            "http://localhost:8000/add", product
+        );
+
+        setItems(res.data);
+        f.reset();
+    }
+
+    return (
+        <div>
+            <h2>Inventory Management</h2>
+
+            <table border="1" cellPadding="5">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Product Name</th>
+                        <th>Quantity</th>
+                        <th>Price</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {items.map((p, i) => (
+                        <tr key={i}>
+                            <td>{p.id}</td>
+                            <td>{p.prodname}</td>
+                            <td>{p.qty}</td>
+                            <td>{p.price}</td>
+                        </tr>
+                    ))}
+                </tbody>
+            </table>
+
+            <h2>Add Inventory</h2>
+
+            <form onSubmit={add}>
+                ID: <input name="id" type="number" required /><br /><br />
+                Product Name: <input name="prodname" required /><br /><br />
+                Quantity: <input name="qty" type="number" required /><br /><br />
+                Price: <input name="price" type="number" required /><br /><br />
+                <button>Submit</button>
+            </form>
+        </div>
+    );
+}
+
+createRoot(document.getElementById("root")).render(<App />);
+EOF
+
+(
+    node myinventory.js &
+    SERVER_PID=$!
+    trap 'kill "$SERVER_PID" 2>/dev/null' EXIT
+    npx vite --port 3000 --strictPort
+)
