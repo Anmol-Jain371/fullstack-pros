@@ -1,0 +1,53 @@
+mkdir -p ~/program2
+cd ~/program2
+
+npm init -y
+npm install express
+
+cat > index.html <<'EOF'
+<h2>Student Information Form</h2>
+
+<form action="/submit">
+    Name: <input name="name" required><br><br>
+    Branch: <input name="branch" required><br><br>
+    Semester: <input name="semester" required><br><br>
+
+    <button formmethod="get">Submit GET</button>
+    <button formmethod="post">Submit POST</button>
+</form>
+EOF
+
+cat > index.js <<'EOF'
+const express = require('express');
+const app = express();
+
+app.use(express.urlencoded({extended: true}));
+
+app.get('/', (req, res) => {
+    res.sendFile(__dirname + '/index.html');
+});
+
+function display(data) {
+    return `
+        Name: <b>${data.name}</b><br>
+        Branch: <u>${data.branch}</u><br>
+        Semester: ${data.semester}<br>
+        <a href="/">Go Back</a>
+    `;
+}
+
+app.get('/submit', (req, res) => {
+    res.send(display(req.query));
+});
+
+app.post('/submit', (req, res) => {
+    res.send(display(req.body));
+});
+
+app.listen(3000, () => {
+    console.log("Server started successfully!");
+    console.log("Open: http://localhost:3000");
+});
+EOF
+
+node index.js
