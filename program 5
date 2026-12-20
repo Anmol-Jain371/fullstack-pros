@@ -1,0 +1,71 @@
+mkdir -p ~/program5
+cd ~/program5
+
+npm init -y
+npm install react@18 react-dom@18 vite@5
+
+cat > index.html <<'EOF'
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Registration Form</title>
+</head>
+<body>
+    <div id="root"></div>
+    <script type="module" src="/main.jsx"></script>
+</body>
+</html>
+EOF
+
+cat > main.jsx <<'EOF'
+import React from "react";
+import { createRoot } from "react-dom/client";
+
+class App extends React.Component {
+    state = { name: "", email: "", password: "" };
+
+    change = (e) => {
+        this.setState({ [e.target.name]: e.target.value });
+    };
+
+    submit = (e) => {
+        e.preventDefault();
+        const { name, email, password } = this.state;
+
+        if (name.trim().length < 3)
+            alert("Name must have at least 3 characters");
+        else if (!/^\S+@\S+\.\S+$/.test(email))
+            alert("Invalid Email");
+        else if (password.length < 8)
+            alert("Password must have at least 8 characters");
+        else {
+            alert("Form submitted successfully!");
+            this.setState({ name: "", email: "", password: "" });
+        }
+    };
+
+    render() {
+        return (
+            <div>
+                <h2>Registration Form</h2>
+                <form onSubmit={this.submit}>
+                    <input name="name" placeholder="Name"
+                        value={this.state.name} onChange={this.change} />
+
+                    <input name="email" placeholder="Email"
+                        value={this.state.email} onChange={this.change} />
+
+                    <input name="password" type="password" placeholder="Password"
+                        value={this.state.password} onChange={this.change} />
+
+                    <button>Register</button>
+                </form>
+            </div>
+        );
+    }
+}
+
+createRoot(document.getElementById("root")).render(<App />);
+EOF
+
+npx vite --port 3000 --strictPort
