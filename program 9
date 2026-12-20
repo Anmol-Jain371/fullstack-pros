@@ -1,0 +1,121 @@
+mkdir -p ~/program9
+cd ~/program9
+
+npm init -y
+npm install react@18 react-dom@18 vite@5 axios json-server@0.17.4
+
+# BACKEND - db.json
+
+cat > db.json <<'EOF'
+{
+  "employees": [
+    {"id":1,"firstName":"John","lastName":"Doe","email":"john@gmail.com"},
+    {"id":2,"firstName":"Jane","lastName":"Smith","email":"jane@gmail.com"}
+  ]
+}
+EOF
+
+# FRONTEND - index.html
+
+cat > index.html <<'EOF'
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Employee Management</title>
+</head>
+<body>
+    <div id="root"></div>
+    <script type="module" src="/main.jsx"></script>
+</body>
+</html>
+EOF
+
+# FRONTEND - main.jsx
+
+cat > main.jsx <<'EOF'
+import React, {useState, useEffect} from "react";
+import {createRoot} from "react-dom/client";
+import axios from "axios";
+
+const url = "http://localhost:5000/employees";
+
+function App() {
+    const [data, setData] = useState([]);
+    const empty = {firstName:"", lastName:"", email:""};
+    const [form, setForm] = useState(empty);
+
+    const load = () => axios.get(url).then(r => setData(r.data));
+
+    useEffect(() => { load(); }, []);
+
+    async function save(e) {
+        e.preventDefault();
+
+        if(form.id)
+            await axios.put(url + "/" + form.id, form);
+        else
+            await axios.post(url, form);
+
+        setForm(empty);
+        load();
+    }
+
+    async function del(id) {
+        await axios.delete(url + "/" + id);
+        setForm(empty);
+        load();
+    }
+
+    return (
+        <div>
+            <h2>Employee Management</h2>
+
+            <form onSubmit={save}>
+                {["firstName","lastName","email"].map(f => (
+                    <input key={f} placeholder={f} value={form[f]}
+                        onChange={e => setForm({...form,[f]:e.target.value})}
+                        required />
+                ))}
+
+                <button>{form.id ? "Update" : "Add"}</button>
+            </form>
+
+            <br/>
+
+            <table border="1" cellPadding="5">
+                <tbody>
+                    <tr>
+                        <th>First Name</th>
+                        <th>Last Name</th>
+                        <th>Email</th>
+                        <th>Actions</th>
+                    </tr>
+
+                    {data.map(e => (
+                        <tr key={e.id}>
+                            <td>{e.firstName}</td>
+                            <td>{e.lastName}</td>
+                            <td>{e.email}</td>
+                            <td>
+                                <button onClick={() => setForm(e)}>Edit</button>
+                                <button onClick={() => del(e.id)}>Delete</button>
+                            </td>
+                        </tr>
+                    ))}
+                </tbody>
+            </table>
+        </div>
+    );
+}
+
+createRoot(document.getElementById("root")).render(<App />);
+EOF
+
+# RUN BACKEND AND FRONTEND
+
+(
+    node node_modules/json-server/lib/cli/bin.js --watch db.json --port 5000 &
+    SERVER_PID=$!
+    trap 'kill "$SERVER_PID" 2>/dev/null' EXIT
+    npx vite --port 3000 --strictPort
+)
