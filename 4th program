@@ -1,0 +1,110 @@
+mkdir -p ~/program4
+cd ~/program4
+
+npm init -y
+npm install react@18 react-dom@18 vite@5
+
+cat > index.html <<'EOF'
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Student Registration</title>
+</head>
+<body>
+    <div id="root"></div>
+    <script type="module" src="/main.jsx"></script>
+</body>
+</html>
+EOF
+
+cat > main.jsx <<'EOF'
+import React from "react";
+import { createRoot } from "react-dom/client";
+
+class StudentTable extends React.Component {
+    render() {
+        return (
+            <table border="1" cellPadding="10">
+                <thead>
+                    <tr>
+                        <th>Sl No</th>
+                        <th>Name</th>
+                        <th>USN</th>
+                        <th>Marks</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {this.props.students.map((s, i) => (
+                        <tr key={i}>
+                            <td>{i + 1}</td>
+                            <td>{s.name}</td>
+                            <td>{s.usn}</td>
+                            <td>{s.marks}</td>
+                        </tr>
+                    ))}
+                </tbody>
+            </table>
+        );
+    }
+}
+
+class StudentForm extends React.Component {
+    submit = (e) => {
+        e.preventDefault();
+        const f = e.target;
+
+        this.props.add({
+            name: f.name.value,
+            usn: f.usn.value,
+            marks: f.marks.value
+        });
+
+        f.reset();
+    };
+
+    render() {
+        return (
+            <form onSubmit={this.submit}>
+                <input name="name" placeholder="Name" required />
+                <input name="usn" placeholder="USN" required />
+                <input name="marks" type="number" placeholder="Marks" required />
+                <button>Add</button>
+            </form>
+        );
+    }
+}
+
+class App extends React.Component {
+    state = { students: [] };
+
+    componentDidMount() {
+        this.setState({
+            students: [
+                { name: "Stud1", usn: "RVCE1", marks: 150 },
+                { name: "Stud2", usn: "RVCE2", marks: 145 }
+            ]
+        });
+    }
+
+    add = (s) => {
+        this.setState(prev => ({
+            students: [...prev.students, s]
+        }));
+    };
+
+    render() {
+        return (
+            <div>
+                <h2>Student Registration Portal</h2>
+                <StudentTable students={this.state.students} />
+                <br />
+                <StudentForm add={this.add} />
+            </div>
+        );
+    }
+}
+
+createRoot(document.getElementById("root")).render(<App />);
+EOF
+
+npx vite --port 3000 --strictPort
