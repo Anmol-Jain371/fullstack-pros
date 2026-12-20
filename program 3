@@ -1,0 +1,95 @@
+cd ~/program3 && {
+
+cat > src/index.js <<'EOF'
+import React from 'react';
+import ReactDOM from 'react-dom/client';
+import './index.css';
+
+class Header extends React.Component {
+    render() {
+        return <h2>Resume Details</h2>;
+    }
+}
+
+function PersonalInfo() {
+    return (
+        <div>
+            <p>Name: Anmol Jain</p>
+            <p>Address: Bengaluru</p>
+            <p>Phone: 1234567890</p>
+            <p>Email: anmol@example.com</p>
+        </div>
+    );
+}
+
+function Education({rows}) {
+    return (
+        <table border="1">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Place</th>
+                    <th>Education</th>
+                    <th>Grade</th>
+                </tr>
+            </thead>
+            <tbody>
+                {rows.map((r, i) => (
+                    <tr key={i}>
+                        {r.map((v, j) => <td key={j}>{v}</td>)}
+                    </tr>
+                ))}
+            </tbody>
+        </table>
+    );
+}
+
+function App() {
+    const rows = [
+        [1, "RVCE", "Bengaluru", "MCA", "A+"],
+        [2, "ABC College", "Bengaluru", "BCA", "A"]
+    ];
+
+    return (
+        <div>
+            <Header />
+            <PersonalInfo />
+            <Education rows={rows} />
+        </div>
+    );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+EOF
+
+cat > src/index.css <<'EOF'
+body {
+    font-family: Arial;
+    margin: 20px;
+}
+
+p {
+    border: 1px solid gray;
+    padding: 5px;
+    width: fit-content;
+}
+
+table {
+    border-collapse: collapse;
+    background: purple;
+    color: white;
+}
+
+th, td {
+    padding: 5px;
+    border: 1px solid gray;
+}
+
+th {
+    background: blue;
+}
+EOF
+
+npm start
+}
