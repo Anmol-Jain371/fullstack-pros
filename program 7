@@ -1,0 +1,36 @@
+mongosh Company <<'EOF'
+
+db.employees.insertMany([
+    {name:"Sonia", department:"Engineering", salary:95000, score:4.5, status:"Active", date:new Date("2023-01-15")},
+    {name:"Rajesh", department:"HR", salary:68000, score:4.1, status:"Active", date:new Date("2024-03-22")},
+    {name:"Arjun", department:"Engineering", salary:120000, score:4.8, status:"Active", date:new Date("2022-06-01")},
+    {name:"Priya", department:"Sales", salary:85000, score:4.2, status:"Active", date:new Date("2023-11-10")},
+    {name:"Vikram", department:"Sales", salary:85000, status:"On Leave", date:new Date("2024-08-01")}
+])
+
+print("All Employees")
+printjson(db.employees.find().toArray())
+
+print("1. GT and LTE")
+printjson(db.employees.find({salary:{$gt:90000,$lte:120000}}).toArray())
+
+print("2. IN")
+printjson(db.employees.find({department:{$in:["HR","Sales"]}}).toArray())
+
+print("3. NE")
+printjson(db.employees.find({status:{$ne:"On Leave"}}).toArray())
+
+print("4. AND")
+printjson(db.employees.find({department:"Engineering",score:{$gte:4.5}}).toArray())
+
+print("5. OR")
+printjson(db.employees.find({$or:[{department:"HR"},{salary:{$gt:100000}}]}).toArray())
+
+print("6. Combined Selectors")
+printjson(db.employees.find({
+    status:"Active",
+    department:{$in:["Engineering","Sales"]},
+    date:{$lt:new Date("2024-01-01")}
+}).toArray())
+
+EOF
