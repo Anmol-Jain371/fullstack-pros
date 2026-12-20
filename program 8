@@ -1,0 +1,21 @@
+mongosh Shop <<'EOF'
+
+db.catalog.insertMany([
+    {name:"Leather Backpack", description:"Durable bag", tags:["travel"], price:120},
+    {name:"Office Chair", description:"Comfortable chair", tags:["office"], price:280},
+    {name:"Cotton T-Shirt", description:"Durable shirt", tags:["cotton"], price:25}
+])
+
+db.catalog.createIndex({
+    name:"text",
+    description:"text",
+    tags:"text"
+})
+
+print("Text Search Aggregation Result")
+printjson(db.catalog.aggregate([
+    {$match: {$text: {$search:"durable backpack"}}},
+    {$project: {_id:0, name:1, price:1, score:{$meta:"textScore"}}}
+]).toArray())
+
+EOF
