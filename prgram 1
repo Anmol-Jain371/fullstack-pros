@@ -1,0 +1,100 @@
+(
+set -e
+
+mkdir -p book-cart
+cd book-cart
+npm init -y
+npm install express
+
+cat > index.js <<'EOF'
+const express = require('express');
+const app = express();
+
+app.use(express.json());
+
+let books = [
+    {id: 1, title: "Java", author: "James", price: 500, quantity: 2}
+];
+
+// READ
+app.get('/books', (req, res) => {
+    res.json(books);
+});
+
+// READ BY ID
+app.get('/books/:id', (req, res) => {
+    let book = books.find(b => b.id == req.params.id);
+    res.json(book || "Book not found");
+});
+
+// CREATE
+app.post('/books', (req, res) => {
+    books.push(req.body);
+    res.send("Book added");
+});
+
+// UPDATE
+app.put('/books/:id', (req, res) => {
+    let book = books.find(b => b.id == req.params.id);
+    if (book) {
+        Object.assign(book, req.body);
+        res.send("Book updated");
+    } else {
+        res.send("Book not found");
+    }
+});
+
+// DELETE
+app.delete('/books/:id', (req, res) => {
+    books = books.filter(b => b.id != req.params.id);
+    res.send("Book deleted");
+});
+
+app.listen(3000, () => {
+    console.log("Server started on port 3000");
+});
+EOF
+
+# START SERVER
+node index.js &
+PID=$!
+trap 'kill "$PID" 2>/dev/null || true' EXIT
+sleep 2
+kill -0 "$PID"
+
+# READ
+echo -e "\n--- GET ALL BOOKS ---"
+curl -fsS http://localhost:3000/books
+
+# READ BY ID
+echo -e "\n\n--- GET BOOK BY ID ---"
+curl -fsS http://localhost:3000/books/1
+
+# CREATE
+echo -e "\n\n--- POST: ADD BOOK ---"
+curl -fsS -X POST http://localhost:3000/books \
+-H "Content-Type: application/json" \
+-d '{"id":2,"title":"Python","author":"Guido","price":400,"quantity":3}'
+
+# UPDATE
+echo -e "\n\n--- PUT: UPDATE BOOK ---"
+curl -fsS -X PUT http://localhost:3000/books/1 \
+-H "Content-Type: application/json" \
+-d '{"price":600}'
+
+# DISPLAY UPDATED BOOKS
+echo -e "\n\n--- UPDATED BOOKS ---"
+curl -fsS http://localhost:3000/books
+
+# DELETE
+echo -e "\n\n--- DELETE BOOK ---"
+curl -fsS -X DELETE http://localhost:3000/books/1
+
+# FINAL RESULT
+echo -e "\n\n--- FINAL RESULT ---"
+curl -fsS http://localhost:3000/books
+
+echo -e "\n\nALL CRUD OPERATIONS COMPLETED!"
+echo "Press Ctrl+C to stop the server."
+wait "$PID"
+)
